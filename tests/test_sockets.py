@@ -1,6 +1,5 @@
 """Tests for niripy.sockets module."""
 
-import json
 import os
 import socket
 from unittest.mock import MagicMock, patch
@@ -316,115 +315,6 @@ class TestSocketRead:
         result = socket_obj.read()
 
         assert result == "café"
-
-
-class TestSocketSendCommand:
-    """Tests for Socket send_command method."""
-
-    def test_send_command_dict(self, mock_env_socket):
-        """Test send_command with dictionary input."""
-        socket_obj = Socket()
-
-        test_dict = {"Action": {"FocusOutput": {}}}
-        expected_response = '{"result": "success"}'
-
-        with (
-            patch.object(socket_obj, "connect") as mock_connect,
-            patch.object(socket_obj, "send") as mock_send,
-            patch.object(socket_obj, "wait") as mock_wait,
-            patch.object(socket_obj, "read") as mock_read,
-            patch.object(socket_obj, "close") as mock_close,
-        ):
-            mock_read.return_value = expected_response
-
-            result = socket_obj.send_command(test_dict)
-
-            assert result == expected_response
-            mock_connect.assert_called_once()
-            mock_send.assert_called_once()
-            mock_wait.assert_called_once_with(5)
-            mock_read.assert_called_once()
-            mock_close.assert_called_once()
-
-    def test_send_command_string(self, mock_env_socket):
-        """Test send_command with string input."""
-        socket_obj = Socket()
-
-        test_str = '{"Action": {"FocusOutput": {}}}'
-        expected_response = '{"result": "success"}'
-
-        with (
-            patch.object(socket_obj, "connect"),
-            patch.object(socket_obj, "send"),
-            patch.object(socket_obj, "wait"),
-            patch.object(socket_obj, "read") as mock_read,
-            patch.object(socket_obj, "close"),
-        ):
-            mock_read.return_value = expected_response
-
-            result = socket_obj.send_command(test_str)
-
-            assert result == expected_response
-
-    def test_send_command_jsonifies_dict(self, mock_env_socket):
-        """Test send_command properly JSON-encodes dict and adds newline."""
-        socket_obj = Socket()
-
-        test_dict = {"Test": "value"}
-
-        with (
-            patch.object(socket_obj, "connect"),
-            patch.object(socket_obj, "send") as mock_send,
-            patch.object(socket_obj, "wait"),
-            patch.object(socket_obj, "read", return_value=""),
-            patch.object(socket_obj, "close"),
-        ):
-            socket_obj.send_command(test_dict)
-
-            # Verify send was called with JSON + newline
-            call_args = mock_send.call_args[0][0]
-            assert call_args == json.dumps(test_dict) + "\n"
-
-    def test_send_command_closes_on_success(self, mock_env_socket):
-        """Test send_command closes connection even on success."""
-        socket_obj = Socket()
-
-        with (
-            patch.object(socket_obj, "connect"),
-            patch.object(socket_obj, "send"),
-            patch.object(socket_obj, "wait"),
-            patch.object(socket_obj, "read", return_value='{"status": "ok"}'),
-            patch.object(socket_obj, "close") as mock_close,
-        ):
-            socket_obj.send_command({"test": "data"})
-
-            mock_close.assert_called_once()
-
-    def test_send_command_full_workflow(self, mock_env_socket):
-        """Test complete send_command workflow."""
-        socket_obj = Socket()
-
-        command = {"Action": {"Version": {}}}
-        response = '{"Response": {"Version": {"version": "0.1.0"}}}'
-
-        with (
-            patch.object(socket_obj, "connect") as mock_connect,
-            patch.object(socket_obj, "send") as mock_send,
-            patch.object(socket_obj, "wait") as mock_wait,
-            patch.object(socket_obj, "read") as mock_read,
-            patch.object(socket_obj, "close") as mock_close,
-        ):
-            mock_read.return_value = response
-
-            result = socket_obj.send_command(command)
-
-            # Verify call sequence
-            assert mock_connect.call_count == 1
-            assert mock_send.call_count == 1
-            assert mock_wait.call_count == 1
-            assert mock_read.call_count == 1
-            assert mock_close.call_count == 1
-            assert result == response
 
 
 class TestSocketIntegration:

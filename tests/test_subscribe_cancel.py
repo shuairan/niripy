@@ -1,8 +1,10 @@
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch, mock_open
 import json
 from niripy.instances import Instance
 from niripy.events import NiriEvent
+from niripy.sockets import Socket
 import socket
 
 
@@ -29,6 +31,13 @@ class MockFile:
 
 
 class TestSubscribeCancel(unittest.TestCase):
+    @staticmethod
+    def _socket():
+        """Socket without the path check, so no niri session is needed."""
+        sock = Socket.__new__(Socket)
+        sock.path = Path("/nonexistent")
+        return sock
+
     @patch("niripy.sockets.socket.socket")
     def test_subscribe_cancellation(self, mock_socket_cls):
         # Setup mock socket instance
@@ -55,7 +64,10 @@ class TestSubscribeCancel(unittest.TestCase):
         # So we patch Instance._request or mock the socket response for the version check too.
 
         # Let's mock _request instead, since we are testing subscribe.
-        with patch.object(Instance, "_request") as mock_request:
+        with (
+            patch("niripy.instances.Socket", lambda: self._socket()),
+            patch.object(Instance, "_request") as mock_request,
+        ):
             mock_request.return_value.version = "0.1.0"
             instance = Instance()
 

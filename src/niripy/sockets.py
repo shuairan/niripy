@@ -8,6 +8,13 @@ import socket
 from pathlib import Path
 from typing import Any, override, AsyncGenerator, Generator
 
+COMMAND_TIMEOUT = 5.0
+"""Seconds to wait for Niri when sending a command."""
+
+EVENT_LINE_LIMIT = 64 * 1024 * 1024
+"""Maximum size of one event in bytes. The asyncio default of 64 KiB is too small
+for WindowsChanged with many open windows."""
+
 
 class SocketError(Exception):
     """Exception raised when a socket operation fails.
@@ -233,9 +240,8 @@ class Socket:
     def send_command(self, message: dict[str, Any] | str) -> str:
         """Send a command message and retrieve the response.
 
-        A high-level convenience method that handles the complete request-response
-        cycle: connects to the socket, sends the message, waits for a response,
-        reads the data, and closes the connection.
+        Uses a separate connection per command, so a failed command does not affect
+        later ones. Independent of `connect()` and `close()`.
 
         Args:
             message (dict[str, Any] | str): The command message to send.
@@ -246,9 +252,8 @@ class Socket:
             The response received from Niri as a JSON-formatted string.
 
         Raises:
-            SocketError: If any socket operation fails.
-            RuntimeError: If $NIRI_SOCKET is not set and no socket path was
-                provided.
+            SocketError: If Niri does not answer in time or closes the connection
+                without a complete response.
             FileNotFoundError: If the socket does not exist.
             ConnectionRefusedError: If connection to the socket fails.
 
@@ -264,13 +269,22 @@ class Socket:
             >>> response = socket.send_command('{"action": "version"}')
             >>> print(response)
         """
-        self.connect()
-        self.send(json.dumps(message) + "\n")
-        self.wait(5)
-        response = self.read()
-        self.close()
+        request = json.dumps(message) + "\n"
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
+            conn.settimeout(COMMAND_TIMEOUT)
+            try:
+                conn.connect(str(self.path))
+                conn.sendall(request.encode("utf-8"))
+                with conn.makefile("rb") as file:
+                    response = file.readline()
+            except TimeoutError as e:
+                raise SocketError(
+                    f"Niri did not answer within {COMMAND_TIMEOUT} seconds."
+                ) from e
 
-        return response
+        if not response.endswith(b"\n"):
+            raise SocketError("Niri closed the connection without a complete response.")
+        return response.decode("utf-8")
 
     def event_stream(self) -> Generator[str, Any, None]:
         """Start continuously receiving events from the event stream.
@@ -305,7 +319,9 @@ class Socket:
             >>> async for line in socket.async_event_stream():
             ...     print(line)
         """
-        reader, writer = await asyncio.open_unix_connection(str(self.path))
+        reader, writer = await asyncio.open_unix_connection(
+            str(self.path), limit=EVENT_LINE_LIMIT
+        )
         try:
             writer.write(b'"EventStream"')
             writer.write_eof()
