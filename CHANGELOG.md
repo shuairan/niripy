@@ -41,6 +41,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [x] [markdown-pycon](https://pawamoy.github.io/markdown-pycon/) for mkdocs
 
+### Added
+
+- `TouchpadToggled` event, `Instance.get_casts()`, `Output.max_bpc`, new `CastKind` values
+- Actions added in newer niri versions
+
+### Changed
+
+- Skipped events are logged with `logging` instead of printed to stdout
+
+### Fixed
+
+- A timed-out command no longer makes every later command fail with "already connected"
+- Replies that arrive in several pieces are read completely
+- `Socket.send_command` raises `SocketError` if niri closes the connection without a reply
+- Events larger than 64 KiB no longer end the async event stream
+- `Output.physical_size` can be `None`
+
 ## [0.2.7] - 2026-02-23
 
 ### Added

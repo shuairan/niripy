@@ -309,3 +309,15 @@ class CastStopped(NiriEvent):
     """
 
     stream_id: int
+
+
+class TouchpadToggled(NiriEvent):
+    """The touchpad was toggled via the `toggle-touchpad` [action][1].
+
+    [1]: https://niri-wm.github.io/niri/niri_ipc/enum.Event.html
+
+    Attributes:
+        on (bool): Whether the touchpad is now enabled.
+    """
+
+    on: bool

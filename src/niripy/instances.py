@@ -1,9 +1,11 @@
+import logging
 from typing import Any, AsyncGenerator, Generator, Literal, override
 
 from pydantic.alias_generators import to_pascal, to_snake
 
 from niripy.events import NiriEvent
 from niripy.models import (
+    Cast,
     LayerSurface,
     Output,
     Reply,
@@ -12,6 +14,8 @@ from niripy.models import (
     Workspace,
 )
 from niripy.sockets import Socket
+
+logger = logging.getLogger(__name__)
 
 RequestCmd = Literal[
     "outputs",
@@ -26,6 +30,7 @@ RequestCmd = Literal[
     "version",
     "request-error",
     "overview-state",
+    "casts",
 ]
 
 ActionCmd = Literal[
@@ -169,6 +174,22 @@ ActionCmd = Literal[
     "set-window-urgent",
     "unset-window-urgent",
     "load-config-file",
+    "focus-panel-next",
+    "focus-panel-previous",
+    "change-vt",
+    "force-send-frame-callbacks",
+    "move-column-to-new-workspace-above",
+    "move-column-to-new-workspace-below",
+    "move-window-to-new-workspace-above",
+    "move-window-to-new-workspace-below",
+    "set-window-fullscreen",
+    "set-window-maximized-to-edges",
+    "set-windowed-fullscreen",
+    "stop-cast",
+    "toggle-touchpad",
+    "unset-window-fullscreen",
+    "unset-window-maximized-to-edges",
+    "unset-windowed-fullscreen",
 ]
 
 
@@ -445,6 +466,14 @@ class Instance:
         """
         return self._request("layers").layers or []
 
+    def get_casts(self) -> list[Cast]:
+        """Get all active screen casts.
+
+        Returns:
+            A list of all screen casts. Returns an empty list if there are none.
+        """
+        return self._request("casts").casts or []
+
     def subscribe(self) -> Generator[NiriEvent, None, None]:
         """Subscribe to an event stream.
 
@@ -472,7 +501,7 @@ class Instance:
                 event = NiriEvent.from_json(line, context={"instance": self})
                 yield event
             except Exception as e:
-                print(f"Error processing event: {e}")
+                logger.warning("Skipping event: %s", e)
                 continue
 
     async def asubscribe(self) -> AsyncGenerator[NiriEvent, None]:
@@ -501,5 +530,5 @@ class Instance:
                 event = NiriEvent.from_json(line, context={"instance": self})
                 yield event
             except Exception as e:
-                print(f"Error processing event: {e}")
+                logger.warning("Skipping event: %s", e)
                 continue

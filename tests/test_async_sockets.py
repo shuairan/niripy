@@ -36,7 +36,7 @@ def test_async_event_stream_yields_decoded_lines(mock_env_socket):
         b'{"WorkspacesChanged":{"workspaces":[]}}\n',
     ]
 
-    async def fake_connection(path):
+    async def fake_connection(path, **kwargs):
         async def line_iter():
             for line in raw_lines:
                 yield line
@@ -74,7 +74,7 @@ def test_async_event_stream_closes_writer_on_cancel(mock_env_socket):
             yield b"line\n"
             await asyncio.sleep(0)  # yield control
 
-    async def fake_connection(path):
+    async def fake_connection(path, **kwargs):
         return infinite_stream(), mock_writer
 
     async def run():

@@ -248,26 +248,29 @@ class Output(_NiriModel):
         make (str): Manufacturer name.
         model (str): Model designation.
         serial (str | None): Serial number if available.
-        physical_size (tuple[int, int]): Physical dimensions in millimeters (width, height).
+        physical_size (tuple[int, int] | None): Physical dimensions in millimeters
+            (width, height), if known.
         modes (list[Mode]): Available display modes.
         current_mode (int | None): Index of current mode in modes list, or None if custom.
         is_custom_mode (bool): Whether the current mode is custom/manual.
         vrr_supported (bool): Whether variable refresh rate is supported.
         vrr_enabled (bool): Whether VRR is currently enabled.
         logical (LogicalOutput | None): Logical position and scaling info.
+        max_bpc (int | None): Maximum bits per color channel, if reported by Niri.
     """
 
     name: str
     make: str
     model: str
     serial: str | None
-    physical_size: tuple[int, int]
+    physical_size: tuple[int, int] | None
     modes: list[Mode]
     current_mode: int | None
     is_custom_mode: bool
     vrr_supported: bool
     vrr_enabled: bool
     logical: LogicalOutput | None
+    max_bpc: int | None = None
 
     def get_workspaces(self) -> list[Workspace]:
         """Get all workspaces on this output.
@@ -509,10 +512,14 @@ class CastKind(StrEnum):
     Attributes:
         PIPEWIRE: PipeWire audio/video server backend for screen casting.
         WLR_SCREENCOPY: Wlroots screencopy protocol backend for screen capture.
+        EXT_IMAGE_COPY_CAPTURE: ext-image-copy-capture protocol.
+        EXT_IMAGE_COPY_CAPTURE_CURSOR: Cursor session of ext-image-copy-capture.
     """
 
     PIPEWIRE = "PipeWire"
     WLR_SCREENCOPY = "WlrScreencopy"
+    EXT_IMAGE_COPY_CAPTURE = "ExtImageCopyCapture"
+    EXT_IMAGE_COPY_CAPTURE_CURSOR = "ExtImageCopyCaptureCursor"
 
 
 class CastTarget(BaseModel):
