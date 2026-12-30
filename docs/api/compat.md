@@ -1,0 +1,1 @@
+::: niripy.compat

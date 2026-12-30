@@ -36,10 +36,33 @@ from niripy import Instance
 
 niri = Instance()
 
-window = niri.get_active_window()
+window = niri.get_focused_window()
 ```
 
+### Supported niri versions
+
+niri 25.11, 26.04 and 26.12. The same call works on all of them: parameters that only
+older versions require are filled in. If the running niri is too old for an action or a
+parameter, a warning is logged. Misspelled or missing parameters raise a `TypeError`.
+To check whether niri supports something:
+
+```py
+if niri.supports("set-window-fullscreen"):
+    niri.action("set-window-fullscreen", id=12)
+```
+
+`supports` returns `None` if niri is a git build that may already contain the feature.
+
 ## Development
+
+### New niri releases
+
+```sh
+python scripts/extract_ipc_schema.py ~/src/niri v26.12
+pytest
+```
+
+The tests then fail for every action, parameter, event or field that niripy does not know yet.
 
 > [!WARNING]
 > **Initial Development**

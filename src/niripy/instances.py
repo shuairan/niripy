@@ -3,6 +3,13 @@ from typing import Any, AsyncGenerator, Generator, Literal, override
 
 from pydantic.alias_generators import to_pascal, to_snake
 
+from niripy.action_params import ACTION_PARAMS, NEWEST_RELEASE
+from niripy.compat import (
+    ACTION_DEFAULTS,
+    NiriVersion,
+    format_release,
+    required_release,
+)
 from niripy.events import NiriEvent
 from niripy.models import (
     Cast,
@@ -244,6 +251,11 @@ class Instance:
         Sends an action command to Niri with optional parameters and returns
         whether the action was handled.
 
+        Parameters that only older niri versions require are filled in with the
+        defaults of newer ones. A warning is logged if the running niri is too old
+        for the action or one of its parameters: niri rejects unknown actions, but
+        silently ignores unknown parameters.
+
         Args:
             action (ActionCmd): The action to execute (e.g., "quit", "focus-window").
             **kwargs: Additional parameters for the action. Parameter names are
@@ -252,6 +264,11 @@ class Instance:
         Returns:
             True if the action was handled by Niri, False otherwise.
 
+        Raises:
+            TypeError: If a parameter is missing or unknown. For a niri newer than
+                this library, an unknown parameter is only logged.
+            ReplyError: If niri rejects the action.
+
         Example:
             >>> instance = Instance()
             >>> # Close the current window
@@ -259,18 +276,81 @@ class Instance:
             True
             >>>
             >>> # Focus workspace by index
-            >>> instance.action("focus-workspace", index=1)
+            >>> instance.action("focus-workspace", reference={"Index": 1})
             True
         """
-        action_str = _kebab_to_pascal(action)
-        request: dict[str, Any] = {"Action": {action_str: {}}}
-        for k, v in kwargs.items():
-            request["Action"][action_str].update({k: v})
+        self._check_params(action, kwargs)
+        self._warn_if_unsupported(action, kwargs)
+        params = {**ACTION_DEFAULTS.get(action, {}), **kwargs}
+        request = {"Action": {_kebab_to_pascal(action): params}}
         reply = Reply.model_validate_json(
             self.socket.send_command(request),
             context={"instance": self},
         )
         return reply.unwrap().handled or False
+
+    def supports(self, action: ActionCmd, param: str | None = None) -> bool | None:
+        """Check whether the running niri has an action, or a parameter of it.
+
+        Args:
+            action (ActionCmd): The action to check.
+            param (str | None): A parameter of the action to check. The name itself
+                is not validated.
+
+        Returns:
+            True or False if known. None if the version is unknown, or if niri is a
+                git build that may already contain the feature.
+
+        Example:
+            >>> instance = Instance()
+            >>> if instance.supports("set-window-fullscreen"):
+            ...     instance.action("set-window-fullscreen", id=12)
+        """
+        since = required_release(action, param)
+        if since is None:
+            return True
+        version = NiriVersion.parse(self.version)
+        return None if version is None else version.includes(since)
+
+    def _check_params(self, action: ActionCmd, params: dict[str, Any]) -> None:
+        if action not in ACTION_PARAMS:
+            return  # niri itself rejects unknown actions
+        specs = ACTION_PARAMS[action]
+        known = [spec.removesuffix("?") for spec in specs]
+
+        unknown = [param for param in params if param not in known]
+        if unknown:
+            message = (
+                f"Action {action!r} has no parameter {', '.join(map(repr, unknown))}, "
+                f"known are: {', '.join(known) or 'none'}"
+            )
+            version = NiriVersion.parse(self.version)
+            if version is None or not version.may_be_newer_than(NEWEST_RELEASE):
+                raise TypeError(message)
+            logger.warning("%s. niri may be newer than niripy.", message)
+
+        missing = [s for s in specs if not s.endswith("?") and s not in params]
+        if missing:
+            raise TypeError(f"Action {action!r} needs {', '.join(map(repr, missing))}")
+
+    def _warn_if_unsupported(self, action: ActionCmd, params: dict[str, Any]) -> None:
+        if self.supports(action) is False:
+            problems = {f"does not know action {action!r}": required_release(action)}
+        else:
+            problems = {
+                f"ignores {param!r} of action {action!r}": required_release(
+                    action, param
+                )
+                for param in params
+                if self.supports(action, param) is False
+            }
+        for problem, since in problems.items():
+            logger.warning(
+                "niri %s %s, it needs niri %s",
+                self.version.split()[0],
+                problem,
+                format_release(since or ()),
+            )
 
     def get_windows(self) -> list[Window]:
         """Get all open windows in Niri.

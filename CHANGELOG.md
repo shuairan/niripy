@@ -45,9 +45,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `TouchpadToggled` event, `Instance.get_casts()`, `Output.max_bpc`, new `CastKind` values
 - Actions added in newer niri versions
+- Support for niri 25.11, 26.04 and 26.12 with the same calls: parameters that only older
+  versions require are filled in
+- `Instance.supports()` to check whether the running niri has an action or parameter
+- Warning if the running niri is too old for an action or parameter
 
 ### Changed
 
+- **Breaking:** `Instance.action()` raises `TypeError` for unknown or missing parameters
 - Skipped events are logged with `logging` instead of printed to stdout
 
 ### Fixed

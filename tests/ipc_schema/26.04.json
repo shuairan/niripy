@@ -1,0 +1,726 @@
+{
+ "Action": {
+  "Quit": {
+   "skip_confirmation": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "PowerOffMonitors": {},
+  "PowerOnMonitors": {},
+  "Spawn": {
+   "command": {
+    "type": "Vec<String>",
+    "required": true
+   }
+  },
+  "SpawnSh": {
+   "command": {
+    "type": "String",
+    "required": true
+   }
+  },
+  "DoScreenTransition": {
+   "delay_ms": {
+    "type": "Option<u16>",
+    "required": false
+   }
+  },
+  "Screenshot": {
+   "show_pointer": {
+    "type": "bool",
+    "required": true
+   },
+   "path": {
+    "type": "Option<String>",
+    "required": false
+   }
+  },
+  "ScreenshotScreen": {
+   "write_to_disk": {
+    "type": "bool",
+    "required": true
+   },
+   "show_pointer": {
+    "type": "bool",
+    "required": true
+   },
+   "path": {
+    "type": "Option<String>",
+    "required": false
+   }
+  },
+  "ScreenshotWindow": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   },
+   "write_to_disk": {
+    "type": "bool",
+    "required": true
+   },
+   "show_pointer": {
+    "type": "bool",
+    "required": true
+   },
+   "path": {
+    "type": "Option<String>",
+    "required": false
+   }
+  },
+  "ToggleKeyboardShortcutsInhibit": {},
+  "CloseWindow": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "FullscreenWindow": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "ToggleWindowedFullscreen": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "FocusWindow": {
+   "id": {
+    "type": "u64",
+    "required": true
+   }
+  },
+  "FocusWindowInColumn": {
+   "index": {
+    "type": "u8",
+    "required": true
+   }
+  },
+  "FocusWindowPrevious": {},
+  "FocusColumnLeft": {},
+  "FocusColumnRight": {},
+  "FocusColumnFirst": {},
+  "FocusColumnLast": {},
+  "FocusColumnRightOrFirst": {},
+  "FocusColumnLeftOrLast": {},
+  "FocusColumn": {
+   "index": {
+    "type": "usize",
+    "required": true
+   }
+  },
+  "FocusWindowOrMonitorUp": {},
+  "FocusWindowOrMonitorDown": {},
+  "FocusColumnOrMonitorLeft": {},
+  "FocusColumnOrMonitorRight": {},
+  "FocusWindowDown": {},
+  "FocusWindowUp": {},
+  "FocusWindowDownOrColumnLeft": {},
+  "FocusWindowDownOrColumnRight": {},
+  "FocusWindowUpOrColumnLeft": {},
+  "FocusWindowUpOrColumnRight": {},
+  "FocusWindowOrWorkspaceDown": {},
+  "FocusWindowOrWorkspaceUp": {},
+  "FocusWindowTop": {},
+  "FocusWindowBottom": {},
+  "FocusWindowDownOrTop": {},
+  "FocusWindowUpOrBottom": {},
+  "MoveColumnLeft": {},
+  "MoveColumnRight": {},
+  "MoveColumnToFirst": {},
+  "MoveColumnToLast": {},
+  "MoveColumnLeftOrToMonitorLeft": {},
+  "MoveColumnRightOrToMonitorRight": {},
+  "MoveColumnToIndex": {
+   "index": {
+    "type": "usize",
+    "required": true
+   }
+  },
+  "MoveWindowDown": {},
+  "MoveWindowUp": {},
+  "MoveWindowDownOrToWorkspaceDown": {},
+  "MoveWindowUpOrToWorkspaceUp": {},
+  "ConsumeOrExpelWindowLeft": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "ConsumeOrExpelWindowRight": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "ConsumeWindowIntoColumn": {},
+  "ExpelWindowFromColumn": {},
+  "SwapWindowRight": {},
+  "SwapWindowLeft": {},
+  "ToggleColumnTabbedDisplay": {},
+  "SetColumnDisplay": {
+   "display": {
+    "type": "ColumnDisplay",
+    "required": true
+   }
+  },
+  "CenterColumn": {},
+  "CenterWindow": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "CenterVisibleColumns": {},
+  "FocusWorkspaceDown": {},
+  "FocusWorkspaceUp": {},
+  "FocusWorkspace": {
+   "reference": {
+    "type": "WorkspaceReferenceArg",
+    "required": true
+   }
+  },
+  "FocusWorkspacePrevious": {},
+  "MoveWindowToWorkspaceDown": {
+   "focus": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "MoveWindowToWorkspaceUp": {
+   "focus": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "MoveWindowToWorkspace": {
+   "window_id": {
+    "type": "Option<u64>",
+    "required": false
+   },
+   "reference": {
+    "type": "WorkspaceReferenceArg",
+    "required": true
+   },
+   "focus": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "MoveColumnToWorkspaceDown": {
+   "focus": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "MoveColumnToWorkspaceUp": {
+   "focus": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "MoveColumnToWorkspace": {
+   "reference": {
+    "type": "WorkspaceReferenceArg",
+    "required": true
+   },
+   "focus": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "MoveWorkspaceDown": {},
+  "MoveWorkspaceUp": {},
+  "MoveWorkspaceToIndex": {
+   "index": {
+    "type": "usize",
+    "required": true
+   },
+   "reference": {
+    "type": "Option<WorkspaceReferenceArg>",
+    "required": false
+   }
+  },
+  "SetWorkspaceName": {
+   "name": {
+    "type": "String",
+    "required": true
+   },
+   "workspace": {
+    "type": "Option<WorkspaceReferenceArg>",
+    "required": false
+   }
+  },
+  "UnsetWorkspaceName": {
+   "reference": {
+    "type": "Option<WorkspaceReferenceArg>",
+    "required": false
+   }
+  },
+  "FocusMonitorLeft": {},
+  "FocusMonitorRight": {},
+  "FocusMonitorDown": {},
+  "FocusMonitorUp": {},
+  "FocusMonitorPrevious": {},
+  "FocusMonitorNext": {},
+  "FocusMonitor": {
+   "output": {
+    "type": "String",
+    "required": true
+   }
+  },
+  "MoveWindowToMonitorLeft": {},
+  "MoveWindowToMonitorRight": {},
+  "MoveWindowToMonitorDown": {},
+  "MoveWindowToMonitorUp": {},
+  "MoveWindowToMonitorPrevious": {},
+  "MoveWindowToMonitorNext": {},
+  "MoveWindowToMonitor": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   },
+   "output": {
+    "type": "String",
+    "required": true
+   }
+  },
+  "MoveColumnToMonitorLeft": {},
+  "MoveColumnToMonitorRight": {},
+  "MoveColumnToMonitorDown": {},
+  "MoveColumnToMonitorUp": {},
+  "MoveColumnToMonitorPrevious": {},
+  "MoveColumnToMonitorNext": {},
+  "MoveColumnToMonitor": {
+   "output": {
+    "type": "String",
+    "required": true
+   }
+  },
+  "SetWindowWidth": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   },
+   "change": {
+    "type": "SizeChange",
+    "required": true
+   }
+  },
+  "SetWindowHeight": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   },
+   "change": {
+    "type": "SizeChange",
+    "required": true
+   }
+  },
+  "ResetWindowHeight": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "SwitchPresetColumnWidth": {},
+  "SwitchPresetColumnWidthBack": {},
+  "SwitchPresetWindowWidth": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "SwitchPresetWindowWidthBack": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "SwitchPresetWindowHeight": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "SwitchPresetWindowHeightBack": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "MaximizeColumn": {},
+  "MaximizeWindowToEdges": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "SetColumnWidth": {
+   "change": {
+    "type": "SizeChange",
+    "required": true
+   }
+  },
+  "ExpandColumnToAvailableWidth": {},
+  "SwitchLayout": {
+   "layout": {
+    "type": "LayoutSwitchTarget",
+    "required": true
+   }
+  },
+  "ShowHotkeyOverlay": {},
+  "MoveWorkspaceToMonitorLeft": {},
+  "MoveWorkspaceToMonitorRight": {},
+  "MoveWorkspaceToMonitorDown": {},
+  "MoveWorkspaceToMonitorUp": {},
+  "MoveWorkspaceToMonitorPrevious": {},
+  "MoveWorkspaceToMonitorNext": {},
+  "MoveWorkspaceToMonitor": {
+   "output": {
+    "type": "String",
+    "required": true
+   },
+   "reference": {
+    "type": "Option<WorkspaceReferenceArg>",
+    "required": false
+   }
+  },
+  "ToggleDebugTint": {},
+  "DebugToggleOpaqueRegions": {},
+  "DebugToggleDamage": {},
+  "ToggleWindowFloating": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "MoveWindowToFloating": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "MoveWindowToTiling": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "FocusFloating": {},
+  "FocusTiling": {},
+  "SwitchFocusBetweenFloatingAndTiling": {},
+  "MoveFloatingWindow": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   },
+   "x": {
+    "type": "PositionChange",
+    "required": true
+   },
+   "y": {
+    "type": "PositionChange",
+    "required": true
+   }
+  },
+  "ToggleWindowRuleOpacity": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "SetDynamicCastWindow": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "SetDynamicCastMonitor": {
+   "output": {
+    "type": "Option<String>",
+    "required": false
+   }
+  },
+  "ClearDynamicCastTarget": {},
+  "StopCast": {
+   "session_id": {
+    "type": "u64",
+    "required": true
+   }
+  },
+  "ToggleOverview": {},
+  "OpenOverview": {},
+  "CloseOverview": {},
+  "ToggleWindowUrgent": {
+   "id": {
+    "type": "u64",
+    "required": true
+   }
+  },
+  "SetWindowUrgent": {
+   "id": {
+    "type": "u64",
+    "required": true
+   }
+  },
+  "UnsetWindowUrgent": {
+   "id": {
+    "type": "u64",
+    "required": true
+   }
+  },
+  "LoadConfigFile": {
+   "path": {
+    "type": "Option<String>",
+    "required": false
+   }
+  }
+ },
+ "Event": {
+  "WorkspacesChanged": {
+   "workspaces": {
+    "type": "Vec<Workspace>",
+    "required": true
+   }
+  },
+  "WorkspaceUrgencyChanged": {
+   "id": {
+    "type": "u64",
+    "required": true
+   },
+   "urgent": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "WorkspaceActivated": {
+   "id": {
+    "type": "u64",
+    "required": true
+   },
+   "focused": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "WorkspaceActiveWindowChanged": {
+   "workspace_id": {
+    "type": "u64",
+    "required": true
+   },
+   "active_window_id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "WindowsChanged": {
+   "windows": {
+    "type": "Vec<Window>",
+    "required": true
+   }
+  },
+  "WindowOpenedOrChanged": {
+   "window": {
+    "type": "Window",
+    "required": true
+   }
+  },
+  "WindowClosed": {
+   "id": {
+    "type": "u64",
+    "required": true
+   }
+  },
+  "WindowFocusChanged": {
+   "id": {
+    "type": "Option<u64>",
+    "required": false
+   }
+  },
+  "WindowFocusTimestampChanged": {
+   "id": {
+    "type": "u64",
+    "required": true
+   },
+   "focus_timestamp": {
+    "type": "Option<Timestamp>",
+    "required": false
+   }
+  },
+  "WindowUrgencyChanged": {
+   "id": {
+    "type": "u64",
+    "required": true
+   },
+   "urgent": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "WindowLayoutsChanged": {
+   "changes": {
+    "type": "Vec<(u64, WindowLayout)>",
+    "required": true
+   }
+  },
+  "KeyboardLayoutsChanged": {
+   "keyboard_layouts": {
+    "type": "KeyboardLayouts",
+    "required": true
+   }
+  },
+  "KeyboardLayoutSwitched": {
+   "idx": {
+    "type": "u8",
+    "required": true
+   }
+  },
+  "OverviewOpenedOrClosed": {
+   "is_open": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "ConfigLoaded": {
+   "failed": {
+    "type": "bool",
+    "required": true
+   }
+  },
+  "ScreenshotCaptured": {
+   "path": {
+    "type": "Option<String>",
+    "required": false
+   }
+  },
+  "CastsChanged": {
+   "casts": {
+    "type": "Vec<Cast>",
+    "required": true
+   }
+  },
+  "CastStartedOrChanged": {
+   "cast": {
+    "type": "Cast",
+    "required": true
+   }
+  },
+  "CastStopped": {
+   "stream_id": {
+    "type": "u64",
+    "required": true
+   }
+  }
+ },
+ "Request": [
+  "Version",
+  "Outputs",
+  "Workspaces",
+  "Windows",
+  "Layers",
+  "KeyboardLayouts",
+  "FocusedOutput",
+  "FocusedWindow",
+  "PickWindow",
+  "PickColor",
+  "Action",
+  "Output",
+  "EventStream",
+  "ReturnError",
+  "OverviewState",
+  "Casts"
+ ],
+ "CastKind": [
+  "PipeWire",
+  "WlrScreencopy"
+ ],
+ "structs": {
+  "Window": [
+   "id",
+   "title",
+   "app_id",
+   "pid",
+   "workspace_id",
+   "is_focused",
+   "is_floating",
+   "is_urgent",
+   "layout",
+   "focus_timestamp"
+  ],
+  "WindowLayout": [
+   "pos_in_scrolling_layout",
+   "tile_size",
+   "window_size",
+   "tile_pos_in_workspace_view",
+   "window_offset_in_tile"
+  ],
+  "Workspace": [
+   "id",
+   "idx",
+   "name",
+   "output",
+   "is_urgent",
+   "is_active",
+   "is_focused",
+   "active_window_id"
+  ],
+  "Output": [
+   "name",
+   "make",
+   "model",
+   "serial",
+   "physical_size",
+   "modes",
+   "current_mode",
+   "is_custom_mode",
+   "vrr_supported",
+   "vrr_enabled",
+   "logical"
+  ],
+  "LogicalOutput": [
+   "x",
+   "y",
+   "width",
+   "height",
+   "scale",
+   "transform"
+  ],
+  "Mode": [
+   "width",
+   "height",
+   "refresh_rate",
+   "is_preferred"
+  ],
+  "Cast": [
+   "stream_id",
+   "session_id",
+   "kind",
+   "target",
+   "is_dynamic_target",
+   "is_active",
+   "pid",
+   "pw_node_id"
+  ],
+  "LayerSurface": [
+   "namespace",
+   "output",
+   "layer",
+   "keyboard_interactivity"
+  ],
+  "Overview": [
+   "is_open"
+  ],
+  "KeyboardLayouts": [
+   "names",
+   "current_idx"
+  ],
+  "Timestamp": [
+   "secs",
+   "nanos"
+  ]
+ }
+}
