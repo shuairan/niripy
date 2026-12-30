@@ -22,7 +22,7 @@
         packages = {
           niripy = python.pkgs.buildPythonPackage {
             pname = "niripy";
-            version = "0.3.0";
+            version = "0.2.7+shu.1";
             pyproject = true;
 
             src = ./.;

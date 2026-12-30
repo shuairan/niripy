@@ -35,7 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Audit unit tests
 - Second look at sockets
 
-## [0.3.0] - 2026-12-30
+## [0.2.7+shu.1] - 2026-12-30
+
+Release of the fork `shuairan/niripy`, based on niripy 0.2.7.
 
 - [x] Add NiriPy version to docs/index.md
 
