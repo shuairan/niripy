@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Audit unit tests
 - Second look at sockets
 
-## [0.2.8] -
+## [0.3.0] - 2026-12-30
 
 - [x] Add NiriPy version to docs/index.md
 
