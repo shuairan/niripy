@@ -17,6 +17,7 @@ jobs:
 
   pypi:
     needs: [release]
+    if: github.repository == 'kjmcnamara1/niripy'
     permissions:
       id-token: write
       contents: write
@@ -25,11 +26,13 @@ jobs:
 
   aur:
     needs: [release]
+    if: github.repository == 'kjmcnamara1/niripy'
     uses: ./.github/workflows/aur.yml
     # secrets: inherit
 
   docs:
     needs: [release]
+    if: github.repository == 'kjmcnamara1/niripy'
     permissions:
       contents: write
     uses: ./.github/workflows/docs.yml
