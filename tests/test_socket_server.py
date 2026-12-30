@@ -37,18 +37,23 @@ class FakeNiri:
         self._server.close()
 
 
+class NiriStarter:
+    """Starts fake niri servers and returns the client socket."""
+
+    def __init__(self, path):
+        self.path = path
+        self.servers = []
+
+    def __call__(self, *handlers):
+        self.servers.append(FakeNiri(self.path, *handlers))
+        return Socket(str(self.path))
+
+
 @pytest.fixture
 def niri(tmp_path):
-    servers = []
-
-    def start(*handlers):
-        server = FakeNiri(tmp_path / "niri.sock", *handlers)
-        servers.append(server)
-        return Socket(str(server.path))
-
-    start.servers = servers
+    start = NiriStarter(tmp_path / "niri.sock")
     yield start
-    for server in servers:
+    for server in start.servers:
         server.close()
 
 
